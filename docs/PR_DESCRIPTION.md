@@ -1,7 +1,8 @@
 # Pull Request Description — SET A (AI316B)
 
 - **Student Name:** Vansh Karnwal
-- **University Roll Number:** `<YOUR_UNIVERSITY_ROLL_NUMBER>`
+- **Branch / Year / Section:** CSE-AI, 3rd Year, Section D
+- **University Roll Number:** `202401100300274`
 - **Forked Repository:** https://github.com/Vanshkarnwal28/SSED-ESE-Set-A
 - **Docker Hub Images:**
   - Backend: `vanshkarnwal28/bookstore-backend:v1` (`latest`)
