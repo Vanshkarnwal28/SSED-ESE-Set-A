@@ -193,6 +193,7 @@ All screenshots are stored in [`docs/screenshots/`](docs/screenshots/):
 | Frontend Book Catalogue | [`docs/screenshots/01-frontend-catalogue.png`](docs/screenshots/01-frontend-catalogue.png) |
 | Frontend Demo Order Confirmation | [`docs/screenshots/02-frontend-order.png`](docs/screenshots/02-frontend-order.png) |
 | Prometheus Targets (`UP`) | [`docs/screenshots/03-prometheus-targets.png`](docs/screenshots/03-prometheus-targets.png) |
+| Prometheus Targets (cAdvisor & Prometheus `UP`) | [`docs/screenshots/03b-prometheus-targets-cadvisor.png`](docs/screenshots/03b-prometheus-targets-cadvisor.png) |
 | PromQL Query 1 (Request Rate) | [`docs/screenshots/04-promql-query1-request-rate.png`](docs/screenshots/04-promql-query1-request-rate.png) |
 | PromQL Query 2 (Status Codes) | [`docs/screenshots/05-promql-query2-status-codes.png`](docs/screenshots/05-promql-query2-status-codes.png) |
 | PromQL Query 3 (Container CPU) | [`docs/screenshots/06-promql-query3-container-cpu.png`](docs/screenshots/06-promql-query3-container-cpu.png) |
