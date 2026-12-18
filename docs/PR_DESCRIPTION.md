@@ -1,4 +1,4 @@
-# Pull Request Description — SET A (AI316B)
+# SET A ESE Submission – Vansh Karnwal (202401100300274)
 
 - **Student Name:** Vansh Karnwal
 - **Branch / Year / Section:** CSE-AI, 3rd Year, Section D
@@ -30,3 +30,28 @@
 - Created and exported the **Online Bookstore Monitoring** Grafana dashboard (`grafana/online-bookstore-monitoring-dashboard-export.json`) with all 4 required panels.
 - Configured and verified the `High HTTP 5xx Error Rate` Grafana alert rule (`>5%` for `2m` with minimum-traffic guard `$D > 0.01`), demonstrating its transition to `Firing` under controlled 5xx traffic.
 - Captured live screenshots in `docs/screenshots/`.
+
+## Completion Checklist (22 Tasks)
+
+- [x] Fork official Set A repository into personal GitHub account and clone the fork
+- [x] Review frontend/backend source and pass PostgreSQL connection string via environment variables
+- [x] Create optimized backend Dockerfile (`node:20-alpine`, non-root user)
+- [x] Create multi-stage frontend Dockerfile (`node:20-alpine` -> `nginx:1.27-alpine`)
+- [x] Build, tag, and push multi-arch frontend and backend images to Docker Hub
+- [x] Create Kubernetes Namespace `bookstore`
+- [x] Create Deployments for `frontend`, `backend`, and `postgres`
+- [x] Create `ClusterIP` Services for `backend` and `postgres`
+- [x] Expose `frontend` via `NodePort` (`30081`) and configure `Ingress` (`bookstore.local`)
+- [x] Create `ConfigMap` (`bookstore-config`) with Service DNS `postgres.bookstore.svc.cluster.local`, DB name, and port
+- [x] Create `Secret` (`bookstore-secret`) for PostgreSQL username and password
+- [x] Create `PersistentVolumeClaim` (`postgres-pvc`, `Bound`) and verify PostgreSQL persistence across Pod replacement
+- [x] Configure CPU/memory requests & limits and `/health` liveness & readiness probes
+- [x] Verify end-to-end book catalogue (`GET /api/books`) and demo order (`POST /api/orders`) through frontend
+- [x] Verify backend `/metrics` endpoint exposes `http_requests_total` and Node.js process metrics
+- [x] Configure Prometheus to scrape `backend` in `bookstore`, `kube-state-metrics`, and kubelet cAdvisor
+- [x] Verify all Prometheus scrape targets report `UP`
+- [x] Execute and document all three required PromQL queries with live outputs
+- [x] Connect Grafana to Prometheus and create **Online Bookstore Monitoring** dashboard with all 4 panels
+- [x] Export Grafana dashboard JSON (`grafana/online-bookstore-monitoring-dashboard-export.json`)
+- [x] Configure Grafana alert rule (`High HTTP 5xx Error Rate` > 5% for 2m with minimum-traffic guard) and verify `Firing` state
+- [x] Capture deployment/monitoring screenshots, document setup in `README.md`, and push commits to fork
