@@ -1,15 +1,32 @@
-Vansh Karnwal · University Roll No. 202401100300274 · CSE AI, 3rd Year, Section D
+# Pull Request Description — SET A (AI316B)
 
-The same Online Bookstore runs on Kind Kubernetes `v1.37.0` (`taskflow`) for both questions. The application runs in `bookstore` and its monitoring workloads run in `monitoring`.
+- **Student Name:** Vansh Karnwal
+- **Branch / Year / Section:** CSE-AI, 3rd Year, Section D
+- **University Roll Number:** `202401100300274`
+- **Forked Repository:** https://github.com/Vanshkarnwal28/SSED-ESE-Set-A
+- **Docker Hub Images:**
+  - Backend: `vanshkarnwal28/bookstore-backend:v1` (`latest`)
+  - Frontend: `vanshkarnwal28/bookstore-frontend:v1` (`latest`)
+- **Kubernetes Cluster & Access URLs:**
+  - Cluster: Kind (`v1.37.0`)
+  - Frontend URL: `http://localhost:8080` (via `kubectl port-forward -n bookstore svc/frontend 8080:80` or NodePort `30081`; Ingress `bookstore.local` defined in `k8s/07-ingress.yaml`)
+  - Prometheus URL: `http://localhost:9090` (NodePort `30090`)
+  - Grafana URL: `http://localhost:3001` (NodePort `30300`, dashboard: `Online Bookstore Monitoring`)
 
-- [Application](http://127.0.0.1:8080/) on the exam host (`kubectl port-forward -n bookstore svc/frontend 8080:80`), also exposed via NodePort `30081` and configured with an Ingress (`bookstore.local`).
-- [Prometheus targets](http://127.0.0.1:9090/targets) and [Online Bookstore Monitoring in Grafana](http://127.0.0.1:3001/d/online-bookstore-monitoring/online-bookstore-monitoring) on the exam host (also exposed via NodePorts `30090` and `30300`).
-- Published [frontend v1](https://hub.docker.com/r/vanshkarnwal28/bookstore-frontend/tags?name=v1) and [backend v1](https://hub.docker.com/r/vanshkarnwal28/bookstore-backend/tags?name=v1) multi-arch (`linux/amd64`, `linux/arm64`) images on Docker Hub. Anonymous registry API checks returned HTTP `200` for both image tags.
+## Summary of Completed Tasks
 
-### Q1 · Containerization and deployment
-The multi-stage Vite React build is served by Nginx, which proxies same-origin `/api/`, `/health`, and `/metrics` traffic to Express (`http://backend:3000`). The Kubernetes manifests use a `ConfigMap` (`bookstore-config` with Service DNS `postgres.bookstore.svc.cluster.local`) and `Secret` (`bookstore-secret`), two internal `ClusterIP` Services (`backend`, `postgres`), a frontend `NodePort` (`30081`), an `Ingress`, an `HPA`, `/health` liveness/readiness probes, and CPU/memory requests and limits. All three application Deployments (`postgres`, `backend`, `frontend`) rolled out `1/1 Ready`. Deleting and replacing the `postgres` Pod confirmed the `Bound` `postgres-pvc` retained the 3-book catalogue across restarts. Placing a demo order through the UI and `POST /api/orders` returned HTTP `201` with an order ID (`ORD-...`).
+### Q1 — Containerization & Kubernetes Deployment
+- Created optimized `backend/Dockerfile` (`node:20-alpine`, non-root user, env-based PostgreSQL connection string) and multi-stage `frontend/Dockerfile` (`node:20-alpine` builder -> `nginx:1.27-alpine`).
+- Updated `frontend/src/main.jsx` and `frontend/nginx.conf` so relative `/api/`, `/health`, and `/metrics` requests proxy seamlessly to `backend:3000` in Kubernetes.
+- Enhanced `backend/src/server.js` with DB startup retry, DB-backed `/health` check, and `/api/simulate-error` for controlled 5xx alert verification.
+- Built and pushed multi-arch (`linux/amd64`, `linux/arm64`) images to Docker Hub (`vanshkarnwal28/bookstore-backend:v1`, `vanshkarnwal28/bookstore-frontend:v1`).
+- Created and applied standard Kubernetes manifests in `k8s/`: `Namespace` (`bookstore`), `ConfigMap`, `Secret`, `PersistentVolumeClaim` (`postgres-pvc`, `Bound`), `Deployment` + `ClusterIP` Services for `postgres` and `backend` (using Service DNS `postgres.bookstore.svc.cluster.local`), `Deployment` + `NodePort` Service for `frontend`, `Ingress`, and `HPA`.
+- Verified `GET /api/books` and `POST /api/orders` end-to-end through the deployed frontend.
 
-### Q2 · Monitoring and alerting
-Prometheus reported all four scrape targets (`bookstore-backend`, `kube-state-metrics`, authenticated kubelet `kubernetes-cadvisor` proxy, and `prometheus`) `UP`. All three required PromQL queries returned live data (`http_requests_total` request rate `0.99 req/s`, status codes `200: 330`, `201: 17`, `500: 92`, and `bookstore` container CPU usage `0.0106 cores`). Grafana rendered the **Online Bookstore Monitoring** dashboard with HTTP request rate, status-code counts, backend CPU usage, and live `Ready` Pods / available replicas. The provisioned Grafana-managed alert rule (`High HTTP 5xx Error Rate`, evaluating every `1m` with a minimum-traffic guard `sum(rate(http_requests_total[5m])) > 0.01`) transitioned from `Normal` -> `Pending` -> `Firing` after 2 consecutive minutes of controlled `/api/simulate-error` HTTP `500` traffic (~30% 5xx rate in Grafana).
-
-The [README](https://github.com/Vanshkarnwal28/SSED-ESE-Set-A/blob/main/README.md), [Grafana dashboard export](https://github.com/Vanshkarnwal28/SSED-ESE-Set-A/blob/main/grafana/online-bookstore-monitoring-dashboard-export.json), [alert rule config](https://github.com/Vanshkarnwal28/SSED-ESE-Set-A/blob/main/grafana/alert-rules.yaml), and [screenshots](https://github.com/Vanshkarnwal28/SSED-ESE-Set-A/tree/main/docs/screenshots) include setup instructions, verification outputs, live PromQL screenshots, dashboard panels, and firing alert evidence.
+### Q2 — Monitoring, Dashboarding & Alerting
+- Configured `prometheus/prometheus.yml` and deployed Prometheus, `kube-state-metrics`, and Grafana in `k8s/monitoring/`.
+- Verified all scrape targets (`bookstore-backend`, `kube-state-metrics`, `kubernetes-cadvisor`, `prometheus`) are `UP`.
+- Executed and documented all 3 required PromQL queries.
+- Created and exported the **Online Bookstore Monitoring** Grafana dashboard (`grafana/online-bookstore-monitoring-dashboard-export.json`) with all 4 required panels.
+- Configured and verified the `High HTTP 5xx Error Rate` Grafana alert rule (`>5%` for `2m` with minimum-traffic guard `$D > 0.01`), demonstrating its transition to `Firing` under controlled 5xx traffic.
+- Captured live screenshots in `docs/screenshots/`.
