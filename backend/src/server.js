@@ -9,6 +9,7 @@ const connectionString =
   process.env.DATABASE_URL ||
   `postgresql://${encodeURIComponent(process.env.POSTGRES_USER || 'bookstore')}:${encodeURIComponent(process.env.POSTGRES_PASSWORD || 'change-me')}@${process.env.DB_HOST || 'postgres'}:${process.env.DB_PORT || '5432'}/${process.env.DB_NAME || 'bookstore'}`;
 const pool = new pg.Pool({ connectionString });
+pool.on('error', (err) => console.error('PostgreSQL pool idle client error:', err.message));
 
 app.use(cors());
 app.use(express.json());

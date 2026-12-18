@@ -22,7 +22,7 @@ spec:
       containers:
         - name: backend
           image: vanshkarnwal28/bookstore-backend:v1
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
               name: http
